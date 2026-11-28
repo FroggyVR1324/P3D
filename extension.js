@@ -233,6 +233,10 @@
       });
 
       this.model = null;
+      if (this.activeModelUrl && this.activeModelUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(this.activeModelUrl);
+      }
+      this.activeModelUrl = null;
     }
 
     getStageCanvas() {
