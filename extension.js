@@ -13,6 +13,8 @@
       this.scene = null;
       this.camera = null;
       this.cube = null;
+      this.model = null;
+      this.gltfLoaderPromise = null;
       this.canvas = null;
       this.stageCanvas = null;
       this.container = null;
@@ -39,6 +41,22 @@
             opcode: 'hide3DCanvas',
             blockType: Scratch.BlockType.COMMAND,
             text: 'hide 3D canvas'
+          },
+          {
+            opcode: 'load3DModel',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'load 3D model from [URL]',
+            arguments: {
+              URL: {
+                type: Scratch.ArgumentType.STRING,
+                defaultValue: 'https://example.com/model.glb'
+              }
+            }
+          },
+          {
+            opcode: 'remove3DModel',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'remove 3D model'
           }
         ]
       };
@@ -55,6 +73,92 @@
       }
 
       return this.threePromise;
+    }
+
+    async loadGLTFLoader() {
+      if (!this.gltfLoaderPromise) {
+        this.gltfLoaderPromise = import(
+          'https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js?bundle'
+        ).then(module => module.GLTFLoader);
+      }
+
+      return this.gltfLoaderPromise;
+    }
+
+    async load3DModel(args) {
+      if (!this.scene) {
+        console.warn('[P3D] Run "show 3D canvas" before loading a model.');
+        return;
+      }
+
+      const url = String(args.URL || '').trim();
+      if (!url) {
+        console.warn('[P3D] Enter a URL for a .glb or .gltf model.');
+        return;
+      }
+
+      try {
+        const GLTFLoader = await this.loadGLTFLoader();
+        const loader = new GLTFLoader();
+
+        const gltf = await new Promise((resolve, reject) => {
+          loader.load(url, resolve, undefined, reject);
+        });
+
+        if (this.model) {
+          this.scene.remove(this.model);
+        }
+
+        if (this.cube) {
+          this.scene.remove(this.cube);
+          this.cube.geometry.dispose();
+          this.cube.material.dispose();
+          this.cube = null;
+        }
+
+        this.model = gltf.scene;
+        this.model.updateMatrixWorld(true);
+
+        // Center the model and scale it to fit comfortably in the camera view.
+        const THREE = this.THREE;
+        const bounds = new THREE.Box3().setFromObject(this.model);
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        const largestSide = Math.max(size.x, size.y, size.z) || 1;
+        const fitScale = 3 / largestSide;
+
+        this.model.position.sub(center);
+        this.model.scale.multiplyScalar(fitScale);
+        this.model.position.multiplyScalar(fitScale);
+
+        this.scene.add(this.model);
+        this.camera.position.set(0, 0, 4.5);
+        this.camera.lookAt(0, 0, 0);
+
+        console.log('[P3D] Loaded 3D model:', url);
+      } catch (error) {
+        console.error('[P3D] Could not load 3D model:', error);
+      }
+    }
+
+    remove3DModel() {
+      if (!this.model || !this.scene) return;
+
+      this.scene.remove(this.model);
+      this.model.traverse(object => {
+        if (!object.isMesh) return;
+        object.geometry?.dispose();
+
+        const materials = Array.isArray(object.material)
+          ? object.material
+          : [object.material];
+
+        for (const material of materials) {
+          material?.dispose();
+        }
+      });
+
+      this.model = null;
     }
 
     getStageCanvas() {
@@ -185,10 +289,13 @@
     }
 
     renderFrame() {
-      if (!this.renderer || !this.scene || !this.camera || !this.cube) return;
+      if (!this.renderer || !this.scene || !this.camera) return;
 
-      this.cube.rotation.x += 0.008;
-      this.cube.rotation.y += 0.012;
+      if (this.cube) {
+        this.cube.rotation.x += 0.008;
+        this.cube.rotation.y += 0.012;
+      }
+
       this.renderer.render(this.scene, this.camera);
     }
 
