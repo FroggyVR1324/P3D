@@ -33,6 +33,12 @@
         color1: '#3D3C86',
         color2: '#3D3C86',
         color3: '#3D3C86',
+        menus: {
+          OBJECTS: {
+            acceptReporters: true,
+            items: 'getObjectMenu'
+          }
+        },
         blocks: [
           {
             opcode: 'show3DCanvas',
@@ -75,7 +81,7 @@
             blockType: Scratch.BlockType.COMMAND,
             text: 'set object [NAME] position to X: [X] Y: [Y] Z: [Z]',
             arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' },
               X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
@@ -86,7 +92,7 @@
             blockType: Scratch.BlockType.COMMAND,
             text: 'move object [NAME] by X: [X] Y: [Y] Z: [Z]',
             arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' },
               X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
               Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
@@ -97,7 +103,7 @@
             blockType: Scratch.BlockType.COMMAND,
             text: 'set object [NAME] rotation to X: [X] Y: [Y] Z: [Z]',
             arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' },
               X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
@@ -108,7 +114,7 @@
             blockType: Scratch.BlockType.COMMAND,
             text: 'rotate object [NAME] by X: [X] Y: [Y] Z: [Z]',
             arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' },
               X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
@@ -119,7 +125,7 @@
             blockType: Scratch.BlockType.COMMAND,
             text: 'set object [NAME] scale to X: [X] Y: [Y] Z: [Z]',
             arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' },
               X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
               Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
               Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 }
@@ -130,7 +136,7 @@
             blockType: Scratch.BlockType.COMMAND,
             text: 'show object [NAME]',
             arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' }
+              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' }
             }
           },
           {
@@ -138,68 +144,68 @@
             blockType: Scratch.BlockType.COMMAND,
             text: 'hide object [NAME]',
             arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' }
+              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' }
             }
           },
           {
             opcode: 'getObjectPositionX',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object [NAME] position X',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           },
           {
             opcode: 'getObjectPositionY',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object [NAME] position Y',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           },
           {
             opcode: 'getObjectPositionZ',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object [NAME] position Z',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           },
           {
             opcode: 'getObjectRotationX',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object [NAME] rotation X',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           },
           {
             opcode: 'getObjectRotationY',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object [NAME] rotation Y',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           },
           {
             opcode: 'getObjectRotationZ',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object [NAME] rotation Z',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           },
           {
             opcode: 'getObjectScaleX',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object [NAME] scale X',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           },
           {
             opcode: 'getObjectScaleY',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object [NAME] scale Y',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           },
           {
             opcode: 'getObjectScaleZ',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object [NAME] scale Z',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           },
           {
             opcode: 'objectExists',
             blockType: Scratch.BlockType.BOOLEAN,
             text: 'object [NAME] exists?',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
           }
         ]
       };
@@ -368,6 +374,17 @@
         URL.revokeObjectURL(this.activeModelUrl);
       }
       this.activeModelUrl = null;
+    }
+
+    getObjectMenu() {
+      if (!this.model) return ['(load a model first)'];
+
+      const names = new Set();
+      this.model.traverse(object => {
+        if (object.name) names.add(object.name);
+      });
+
+      return names.size ? Array.from(names).sort() : ['(no named objects)'];
     }
 
     getNamedObject(args) {
