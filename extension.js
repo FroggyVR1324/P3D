@@ -10,9 +10,9 @@
       return {
         id: 'p3d',
         name: 'P3D',
-        color1: '#5865F2',
-        color2: '#4752C4',
-        color3: '#35409A',
+        color1: '#3D3C86',
+        color2: '#3D3C86',
+        color3: '#3D3C86',
         blocks: [
           {
             opcode: 'testCore',
