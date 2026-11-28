@@ -15,7 +15,10 @@
       this.cube = null;
       this.canvas = null;
       this.stageCanvas = null;
+      this.container = null;
       this.resizeObserver = null;
+      this.handleResize = this.resizeCanvas.bind(this);
+      this.render = this.renderFrame.bind(this);
     }
 
     getInfo() {
@@ -59,25 +62,32 @@
     }
 
     resizeCanvas() {
-      if (!this.renderer || !this.stageCanvas || !this.canvas) return;
+      if (!this.renderer || !this.stageCanvas || !this.canvas || !this.container) return;
 
-      const width = this.stageCanvas.clientWidth || this.stageCanvas.width || 480;
-      const height = this.stageCanvas.clientHeight || this.stageCanvas.height || 360;
+      const stageRect = this.stageCanvas.getBoundingClientRect();
+      const containerRect = this.container.getBoundingClientRect();
 
-      this.canvas.style.width = width + 'px';
-      this.canvas.style.height = height + 'px';
-      this.canvas.style.left = (this.stageCanvas.offsetLeft || 0) + 'px';
-      this.canvas.style.top = (this.stageCanvas.offsetTop || 0) + 'px';
+      if (!stageRect.width || !stageRect.height) return;
 
-      this.renderer.setSize(width, height, false);
-      this.camera.aspect = width / height;
+      // Position the overlay relative to the stage's current on-screen bounds.
+      // This also handles PenguinMod's fullscreen and resized layouts.
+      const left = stageRect.left - containerRect.left + this.container.scrollLeft;
+      const top = stageRect.top - containerRect.top + this.container.scrollTop;
+
+      this.canvas.style.left = left + 'px';
+      this.canvas.style.top = top + 'px';
+      this.canvas.style.width = stageRect.width + 'px';
+      this.canvas.style.height = stageRect.height + 'px';
+
+      this.renderer.setSize(stageRect.width, stageRect.height, false);
+      this.camera.aspect = stageRect.width / stageRect.height;
       this.camera.updateProjectionMatrix();
     }
 
     async show3DCanvas() {
       if (this.renderer) {
         this.canvas.style.display = 'block';
-        this.renderer.setAnimationLoop(this.renderFrame.bind(this));
+        this.renderer.setAnimationLoop(this.render);
         this.resizeCanvas();
         return;
       }
@@ -91,10 +101,10 @@
         }
 
         this.stageCanvas = stageCanvas;
-        const container = stageCanvas.parentElement;
+        this.container = stageCanvas.parentElement;
 
-        if (window.getComputedStyle(container).position === 'static') {
-          container.style.position = 'relative';
+        if (window.getComputedStyle(this.container).position === 'static') {
+          this.container.style.position = 'relative';
         }
 
         this.renderer = new THREE.WebGLRenderer({
@@ -111,7 +121,7 @@
         this.canvas.style.pointerEvents = 'none';
         this.canvas.style.display = 'block';
 
-        container.appendChild(this.canvas);
+        this.container.appendChild(this.canvas);
 
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(50, 4 / 3, 0.1, 100);
@@ -132,12 +142,14 @@
         this.resizeCanvas();
 
         if (typeof ResizeObserver !== 'undefined') {
-          this.resizeObserver = new ResizeObserver(() => this.resizeCanvas());
+          this.resizeObserver = new ResizeObserver(this.handleResize);
           this.resizeObserver.observe(stageCanvas);
+          this.resizeObserver.observe(this.container);
         }
 
-        window.addEventListener('resize', this.resizeCanvas.bind(this));
-        this.renderer.setAnimationLoop(this.renderFrame.bind(this));
+        window.addEventListener('resize', this.handleResize);
+        document.addEventListener('fullscreenchange', this.handleResize);
+        this.renderer.setAnimationLoop(this.render);
 
         console.log('[P3D] 3D canvas started.');
       } catch (error) {
