@@ -14,6 +14,8 @@
       this.camera = null;
       this.cube = null;
       this.model = null;
+      this.selectedModelFile = null;
+      this.activeModelUrl = null;
       this.gltfLoaderPromise = null;
       this.canvas = null;
       this.stageCanvas = null;
@@ -54,6 +56,16 @@
             }
           },
           {
+            opcode: 'choose3DModel',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'choose 3D model file'
+          },
+          {
+            opcode: 'loadSelected3DModel',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'load selected 3D model'
+          },
+          {
             opcode: 'remove3DModel',
             blockType: Scratch.BlockType.COMMAND,
             text: 'remove 3D model'
@@ -85,15 +97,55 @@
       return this.gltfLoaderPromise;
     }
 
-    async load3DModel(args) {
-      if (!this.scene) {
-        console.warn('[P3D] Run "show 3D canvas" before loading a model.');
+    choose3DModel() {
+      // The file picker must be opened immediately from the block invocation
+      // so the browser recognises it as a user-initiated action.
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.glb,model/gltf-binary';
+      input.style.display = 'none';
+
+      input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        if (file) {
+          if (!file.name.toLowerCase().endsWith('.glb')) {
+            console.warn('[P3D] Please choose a .glb file.');
+          } else {
+            this.selectedModelFile = file;
+            console.log('[P3D] Selected model:', file.name);
+          }
+        }
+        input.remove();
+      }, { once: true });
+
+      document.body.appendChild(input);
+      input.click();
+    }
+
+    async loadSelected3DModel() {
+      if (!this.selectedModelFile) {
+        console.warn('[P3D] Choose a .glb file first.');
         return;
       }
 
+      const objectUrl = URL.createObjectURL(this.selectedModelFile);
+      await this.loadModelFromURL(objectUrl, this.selectedModelFile.name, true);
+    }
+
+    async load3DModel(args) {
       const url = String(args.URL || '').trim();
       if (!url) {
         console.warn('[P3D] Enter a URL for a .glb or .gltf model.');
+        return;
+      }
+
+      await this.loadModelFromURL(url, url, false);
+    }
+
+    async loadModelFromURL(url, label, isObjectUrl) {
+      if (!this.scene) {
+        console.warn('[P3D] Run "show 3D canvas" before loading a model.');
+        if (isObjectUrl) URL.revokeObjectURL(url);
         return;
       }
 
@@ -107,6 +159,7 @@
 
         if (this.model) {
           this.scene.remove(this.model);
+          this.disposeModel(this.model);
         }
 
         if (this.cube) {
@@ -119,7 +172,7 @@
         this.model = gltf.scene;
         this.model.updateMatrixWorld(true);
 
-        // Center the model and scale it to fit comfortably in the camera view.
+        // Centre the model and scale it to fit comfortably in the camera view.
         const THREE = this.THREE;
         const bounds = new THREE.Box3().setFromObject(this.model);
         const center = bounds.getCenter(new THREE.Vector3());
@@ -135,10 +188,31 @@
         this.camera.position.set(0, 0, 4.5);
         this.camera.lookAt(0, 0, 0);
 
-        console.log('[P3D] Loaded 3D model:', url);
+        if (this.activeModelUrl && this.activeModelUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(this.activeModelUrl);
+        }
+        this.activeModelUrl = isObjectUrl ? url : null;
+
+        console.log('[P3D] Loaded 3D model:', label);
       } catch (error) {
+        if (isObjectUrl) URL.revokeObjectURL(url);
         console.error('[P3D] Could not load 3D model:', error);
       }
+    }
+
+    disposeModel(model) {
+      model.traverse(object => {
+        if (!object.isMesh) return;
+        object.geometry?.dispose();
+
+        const materials = Array.isArray(object.material)
+          ? object.material
+          : [object.material];
+
+        for (const material of materials) {
+          material?.dispose();
+        }
+      });
     }
 
     remove3DModel() {
