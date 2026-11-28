@@ -37,6 +37,14 @@
           OBJECTS: {
             acceptReporters: true,
             items: 'getObjectMenu'
+          },
+          AXES: {
+            acceptReporters: false,
+            items: ['x', 'y', 'z']
+          },
+          TRANSFORMS: {
+            acceptReporters: false,
+            items: ['position', 'rotation', 'scale']
           }
         },
         blocks: [
@@ -148,58 +156,14 @@
             }
           },
           {
-            opcode: 'getObjectPositionX',
+            opcode: 'getObjectTransform',
             blockType: Scratch.BlockType.REPORTER,
-            text: 'object [NAME] position X',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
-          },
-          {
-            opcode: 'getObjectPositionY',
-            blockType: Scratch.BlockType.REPORTER,
-            text: 'object [NAME] position Y',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
-          },
-          {
-            opcode: 'getObjectPositionZ',
-            blockType: Scratch.BlockType.REPORTER,
-            text: 'object [NAME] position Z',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
-          },
-          {
-            opcode: 'getObjectRotationX',
-            blockType: Scratch.BlockType.REPORTER,
-            text: 'object [NAME] rotation X',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
-          },
-          {
-            opcode: 'getObjectRotationY',
-            blockType: Scratch.BlockType.REPORTER,
-            text: 'object [NAME] rotation Y',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
-          },
-          {
-            opcode: 'getObjectRotationZ',
-            blockType: Scratch.BlockType.REPORTER,
-            text: 'object [NAME] rotation Z',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
-          },
-          {
-            opcode: 'getObjectScaleX',
-            blockType: Scratch.BlockType.REPORTER,
-            text: 'object [NAME] scale X',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
-          },
-          {
-            opcode: 'getObjectScaleY',
-            blockType: Scratch.BlockType.REPORTER,
-            text: 'object [NAME] scale Y',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
-          },
-          {
-            opcode: 'getObjectScaleZ',
-            blockType: Scratch.BlockType.REPORTER,
-            text: 'object [NAME] scale Z',
-            arguments: { NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' } }
+            text: '[AXIS] [TRANSFORM] of [NAME]',
+            arguments: {
+              AXIS: { type: Scratch.ArgumentType.STRING, menu: 'AXES' },
+              TRANSFORM: { type: Scratch.ArgumentType.STRING, menu: 'TRANSFORMS' },
+              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' }
+            }
           },
           {
             opcode: 'objectExists',
@@ -457,40 +421,17 @@
       if (object) object.visible = false;
     }
 
-    getObjectPositionX(args) {
-      return this.getNamedObject(args)?.position.x ?? 0;
-    }
+    getObjectTransform(args) {
+      const object = this.getNamedObject(args);
+      if (!object) return 0;
 
-    getObjectPositionY(args) {
-      return this.getNamedObject(args)?.position.y ?? 0;
-    }
+      const axis = String(args.AXIS || 'x').toLowerCase();
+      const transform = String(args.TRANSFORM || 'position').toLowerCase();
+      if (!['x', 'y', 'z'].includes(axis)) return 0;
+      if (!['position', 'rotation', 'scale'].includes(transform)) return 0;
 
-    getObjectPositionZ(args) {
-      return this.getNamedObject(args)?.position.z ?? 0;
-    }
-
-    getObjectRotationX(args) {
-      return this.getNamedObject(args)?.rotation.x * 180 / Math.PI || 0;
-    }
-
-    getObjectRotationY(args) {
-      return this.getNamedObject(args)?.rotation.y * 180 / Math.PI || 0;
-    }
-
-    getObjectRotationZ(args) {
-      return this.getNamedObject(args)?.rotation.z * 180 / Math.PI || 0;
-    }
-
-    getObjectScaleX(args) {
-      return this.getNamedObject(args)?.scale.x ?? 0;
-    }
-
-    getObjectScaleY(args) {
-      return this.getNamedObject(args)?.scale.y ?? 0;
-    }
-
-    getObjectScaleZ(args) {
-      return this.getNamedObject(args)?.scale.z ?? 0;
+      const value = object[transform][axis];
+      return transform === 'rotation' ? value * 180 / Math.PI : value;
     }
 
     objectExists(args) {
