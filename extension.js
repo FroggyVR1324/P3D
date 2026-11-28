@@ -69,6 +69,137 @@
             opcode: 'remove3DModel',
             blockType: Scratch.BlockType.COMMAND,
             text: 'remove 3D model'
+          },
+          {
+            opcode: 'setObjectPosition',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'set object [NAME] position to X: [X] Y: [Y] Z: [Z]',
+            arguments: {
+              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
+              Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
+              Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
+            }
+          },
+          {
+            opcode: 'moveObject',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'move object [NAME] by X: [X] Y: [Y] Z: [Z]',
+            arguments: {
+              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
+              Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
+              Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
+            }
+          },
+          {
+            opcode: 'setObjectRotation',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'set object [NAME] rotation to X: [X] Y: [Y] Z: [Z]',
+            arguments: {
+              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
+              Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
+              Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
+            }
+          },
+          {
+            opcode: 'rotateObject',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'rotate object [NAME] by X: [X] Y: [Y] Z: [Z]',
+            arguments: {
+              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
+              Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
+              Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
+            }
+          },
+          {
+            opcode: 'setObjectScale',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'set object [NAME] scale to X: [X] Y: [Y] Z: [Z]',
+            arguments: {
+              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' },
+              X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
+              Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
+              Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 }
+            }
+          },
+          {
+            opcode: 'showObject',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'show object [NAME]',
+            arguments: {
+              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' }
+            }
+          },
+          {
+            opcode: 'hideObject',
+            blockType: Scratch.BlockType.COMMAND,
+            text: 'hide object [NAME]',
+            arguments: {
+              NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' }
+            }
+          },
+          {
+            opcode: 'getObjectPositionX',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'object [NAME] position X',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+          },
+          {
+            opcode: 'getObjectPositionY',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'object [NAME] position Y',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+          },
+          {
+            opcode: 'getObjectPositionZ',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'object [NAME] position Z',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+          },
+          {
+            opcode: 'getObjectRotationX',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'object [NAME] rotation X',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+          },
+          {
+            opcode: 'getObjectRotationY',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'object [NAME] rotation Y',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+          },
+          {
+            opcode: 'getObjectRotationZ',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'object [NAME] rotation Z',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+          },
+          {
+            opcode: 'getObjectScaleX',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'object [NAME] scale X',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+          },
+          {
+            opcode: 'getObjectScaleY',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'object [NAME] scale Y',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+          },
+          {
+            opcode: 'getObjectScaleZ',
+            blockType: Scratch.BlockType.REPORTER,
+            text: 'object [NAME] scale Z',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
+          },
+          {
+            opcode: 'objectExists',
+            blockType: Scratch.BlockType.BOOLEAN,
+            text: 'object [NAME] exists?',
+            arguments: { NAME: { type: Scratch.ArgumentType.STRING, defaultValue: 'player' } }
           }
         ]
       };
@@ -237,6 +368,116 @@
         URL.revokeObjectURL(this.activeModelUrl);
       }
       this.activeModelUrl = null;
+    }
+
+    getNamedObject(args) {
+      if (!this.model) return null;
+      const name = String(args.NAME ?? '').trim();
+      if (!name) return null;
+      return this.model.getObjectByName(name) || null;
+    }
+
+    numberArg(value) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number : 0;
+    }
+
+    setObjectPosition(args) {
+      const object = this.getNamedObject(args);
+      if (!object) return;
+      object.position.set(
+        this.numberArg(args.X),
+        this.numberArg(args.Y),
+        this.numberArg(args.Z)
+      );
+    }
+
+    moveObject(args) {
+      const object = this.getNamedObject(args);
+      if (!object) return;
+      object.position.x += this.numberArg(args.X);
+      object.position.y += this.numberArg(args.Y);
+      object.position.z += this.numberArg(args.Z);
+    }
+
+    setObjectRotation(args) {
+      const object = this.getNamedObject(args);
+      if (!object) return;
+      const toRadians = Math.PI / 180;
+      object.rotation.set(
+        this.numberArg(args.X) * toRadians,
+        this.numberArg(args.Y) * toRadians,
+        this.numberArg(args.Z) * toRadians
+      );
+    }
+
+    rotateObject(args) {
+      const object = this.getNamedObject(args);
+      if (!object) return;
+      const toRadians = Math.PI / 180;
+      object.rotation.x += this.numberArg(args.X) * toRadians;
+      object.rotation.y += this.numberArg(args.Y) * toRadians;
+      object.rotation.z += this.numberArg(args.Z) * toRadians;
+    }
+
+    setObjectScale(args) {
+      const object = this.getNamedObject(args);
+      if (!object) return;
+      object.scale.set(
+        this.numberArg(args.X),
+        this.numberArg(args.Y),
+        this.numberArg(args.Z)
+      );
+    }
+
+    showObject(args) {
+      const object = this.getNamedObject(args);
+      if (object) object.visible = true;
+    }
+
+    hideObject(args) {
+      const object = this.getNamedObject(args);
+      if (object) object.visible = false;
+    }
+
+    getObjectPositionX(args) {
+      return this.getNamedObject(args)?.position.x ?? 0;
+    }
+
+    getObjectPositionY(args) {
+      return this.getNamedObject(args)?.position.y ?? 0;
+    }
+
+    getObjectPositionZ(args) {
+      return this.getNamedObject(args)?.position.z ?? 0;
+    }
+
+    getObjectRotationX(args) {
+      return this.getNamedObject(args)?.rotation.x * 180 / Math.PI || 0;
+    }
+
+    getObjectRotationY(args) {
+      return this.getNamedObject(args)?.rotation.y * 180 / Math.PI || 0;
+    }
+
+    getObjectRotationZ(args) {
+      return this.getNamedObject(args)?.rotation.z * 180 / Math.PI || 0;
+    }
+
+    getObjectScaleX(args) {
+      return this.getNamedObject(args)?.scale.x ?? 0;
+    }
+
+    getObjectScaleY(args) {
+      return this.getNamedObject(args)?.scale.y ?? 0;
+    }
+
+    getObjectScaleZ(args) {
+      return this.getNamedObject(args)?.scale.z ?? 0;
+    }
+
+    objectExists(args) {
+      return Boolean(this.getNamedObject(args));
     }
 
     getStageCanvas() {
