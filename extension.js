@@ -14,36 +14,15 @@
         color2: '#4752C4',
         color3: '#35409A',
         blocks: [
-          // Core subcategory
-          {
-            blockType: Scratch.BlockType.LABEL,
-            text: 'Core'
-          },
           {
             opcode: 'testCore',
             blockType: Scratch.BlockType.COMMAND,
             text: 'test core block'
           },
-
-          '---',
-
-          // Objects subcategory
-          {
-            blockType: Scratch.BlockType.LABEL,
-            text: 'Objects'
-          },
           {
             opcode: 'testObjects',
             blockType: Scratch.BlockType.REPORTER,
             text: 'object test'
-          },
-
-          '---',
-
-          // Camera subcategory
-          {
-            blockType: Scratch.BlockType.LABEL,
-            text: 'Camera'
           },
           {
             opcode: 'testCamera',
@@ -55,11 +34,11 @@
     }
 
     testCore() {
-      console.log('[P3D] Core section is working!');
+      console.log('[P3D] Core test is working!');
     }
 
     testObjects() {
-      return 'P3D Objects section is working!';
+      return 'P3D object test is working!';
     }
 
     testCamera() {
