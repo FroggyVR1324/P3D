@@ -16,6 +16,7 @@
       this.canvas = null;
       this.stageCanvas = null;
       this.container = null;
+      this.originalContainer = null;
       this.resizeObserver = null;
       this.handleResize = this.resizeCanvas.bind(this);
       this.render = this.renderFrame.bind(this);
@@ -61,8 +62,37 @@
       return vm?.renderer?.canvas || vm?.runtime?.renderer?.canvas || null;
     }
 
+    updateCanvasContainer() {
+      if (!this.stageCanvas || !this.canvas) return;
+
+      // Fullscreen only displays descendants of the fullscreen element.
+      // Move the WebGL canvas into that element when it contains the stage.
+      const fullscreenElement = document.fullscreenElement;
+      const nextContainer = fullscreenElement &&
+        fullscreenElement.contains(this.stageCanvas)
+        ? fullscreenElement
+        : this.originalContainer;
+
+      if (!nextContainer) return;
+
+      this.container = nextContainer;
+      if (window.getComputedStyle(this.container).position === 'static') {
+        this.container.style.position = 'relative';
+      }
+
+      if (this.canvas.parentElement !== this.container) {
+        this.container.appendChild(this.canvas);
+      }
+
+      if (this.resizeObserver) {
+        this.resizeObserver.observe(this.container);
+      }
+    }
+
     resizeCanvas() {
-      if (!this.renderer || !this.stageCanvas || !this.canvas || !this.container) return;
+      if (!this.renderer || !this.stageCanvas || !this.canvas) return;
+      this.updateCanvasContainer();
+      if (!this.container) return;
 
       const stageRect = this.stageCanvas.getBoundingClientRect();
       const containerRect = this.container.getBoundingClientRect();
@@ -101,11 +131,8 @@
         }
 
         this.stageCanvas = stageCanvas;
-        this.container = stageCanvas.parentElement;
-
-        if (window.getComputedStyle(this.container).position === 'static') {
-          this.container.style.position = 'relative';
-        }
+        this.originalContainer = stageCanvas.parentElement;
+        this.container = this.originalContainer;
 
         this.renderer = new THREE.WebGLRenderer({
           alpha: true,
@@ -117,7 +144,7 @@
 
         this.canvas = this.renderer.domElement;
         this.canvas.style.position = 'absolute';
-        this.canvas.style.zIndex = '10';
+        this.canvas.style.zIndex = '9999';
         this.canvas.style.pointerEvents = 'none';
         this.canvas.style.display = 'block';
 
