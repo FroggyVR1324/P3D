@@ -85,14 +85,14 @@
             text: 'remove 3D model'
           },
           {
-            opcode: 'setObjectPosition',
+            opcode: 'setObjectTransform',
             blockType: Scratch.BlockType.COMMAND,
-            text: 'set object [NAME] position to X: [X] Y: [Y] Z: [Z]',
+            text: 'set [AXIS] [TRANSFORM] of [NAME] to [VALUE]',
             arguments: {
+              AXIS: { type: Scratch.ArgumentType.STRING, menu: 'AXES' },
+              TRANSFORM: { type: Scratch.ArgumentType.STRING, menu: 'TRANSFORMS' },
               NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' },
-              X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
-              Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
-              Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
+              VALUE: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
             }
           },
           {
@@ -107,17 +107,6 @@
             }
           },
           {
-            opcode: 'setObjectRotation',
-            blockType: Scratch.BlockType.COMMAND,
-            text: 'set object [NAME] rotation to X: [X] Y: [Y] Z: [Z]',
-            arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' },
-              X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
-              Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
-              Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
-            }
-          },
-          {
             opcode: 'rotateObject',
             blockType: Scratch.BlockType.COMMAND,
             text: 'rotate object [NAME] by X: [X] Y: [Y] Z: [Z]',
@@ -126,17 +115,6 @@
               X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 },
               Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 0 }
-            }
-          },
-          {
-            opcode: 'setObjectScale',
-            blockType: Scratch.BlockType.COMMAND,
-            text: 'set object [NAME] scale to X: [X] Y: [Y] Z: [Z]',
-            arguments: {
-              NAME: { type: Scratch.ArgumentType.STRING, menu: 'OBJECTS' },
-              X: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
-              Y: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 },
-              Z: { type: Scratch.ArgumentType.NUMBER, defaultValue: 1 }
             }
           },
           {
@@ -363,14 +341,18 @@
       return Number.isFinite(number) ? number : 0;
     }
 
-    setObjectPosition(args) {
+    setObjectTransform(args) {
       const object = this.getNamedObject(args);
       if (!object) return;
-      object.position.set(
-        this.numberArg(args.X),
-        this.numberArg(args.Y),
-        this.numberArg(args.Z)
-      );
+
+      const axis = String(args.AXIS || 'x').toLowerCase();
+      const transform = String(args.TRANSFORM || 'position').toLowerCase();
+      if (!['x', 'y', 'z'].includes(axis)) return;
+      if (!['position', 'rotation', 'scale'].includes(transform)) return;
+
+      let value = this.numberArg(args.VALUE);
+      if (transform === 'rotation') value *= Math.PI / 180;
+      object[transform][axis] = value;
     }
 
     moveObject(args) {
@@ -381,17 +363,6 @@
       object.position.z += this.numberArg(args.Z);
     }
 
-    setObjectRotation(args) {
-      const object = this.getNamedObject(args);
-      if (!object) return;
-      const toRadians = Math.PI / 180;
-      object.rotation.set(
-        this.numberArg(args.X) * toRadians,
-        this.numberArg(args.Y) * toRadians,
-        this.numberArg(args.Z) * toRadians
-      );
-    }
-
     rotateObject(args) {
       const object = this.getNamedObject(args);
       if (!object) return;
@@ -399,16 +370,6 @@
       object.rotation.x += this.numberArg(args.X) * toRadians;
       object.rotation.y += this.numberArg(args.Y) * toRadians;
       object.rotation.z += this.numberArg(args.Z) * toRadians;
-    }
-
-    setObjectScale(args) {
-      const object = this.getNamedObject(args);
-      if (!object) return;
-      object.scale.set(
-        this.numberArg(args.X),
-        this.numberArg(args.Y),
-        this.numberArg(args.Z)
-      );
     }
 
     showObject(args) {
